@@ -1,0 +1,40 @@
+name: micore
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: sv
+identity:
+  slug: micore-xirang
+  display_name: MIPS32 Release 1 minimal core
+  category: processor
+  subcategories: [mips]
+  maturity: simulated
+  summary: Synthesizable MIPS32 minimal processor executing ADDIU, ADDU, LUI, SW, LW, and SYSCALL.
+contract:
+  version: 1
+  ctrl: { shape: none, aw: 32, dw: 32 }
+emit:
+- kind: foreign
+  lang: sv
+  top: micore_top
+  rtl: [rtl/micore_top.sv]
+  clock: { port: clk }
+  reset: { port: rst_n, active: low, sync: false }
+  ports:
+  - endpoint: status
+    kind: physical
+    type: CoreStatusIO
+    map:
+      done_o: done_o
+      err_o: err_o
+      result_o: result_o
+tasks:
+  verify:
+    desc: Run Verilator mips machine-code execution test
+    run: bash htest/verify.sh {{out}}
+    timeout: 600
+test:
+  upstream:
+  - { name: verify, task: verify, timeout: 600 }
+targets:
+  foreign: { driver: foreign }
